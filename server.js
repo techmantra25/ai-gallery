@@ -42,7 +42,13 @@ app.get('/', (req, res) => {
   res.sendFile(path.join(process.cwd(), 'index.html'));
 });
 
-const upload = multer({ storage: multer.memoryStorage() });
+const MAX_UPLOAD_SIZE = 10 * 1024 * 1024;
+const MAX_IMAGE_DIMENSION = 1600;
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: MAX_UPLOAD_SIZE },
+});
+const parseImageUpload = upload.single('image');
 const CACHE_FILE = 'face-cache.json';
 
 let faceCache = []; // [{ filename, hash, descriptor: number[128] }]
@@ -68,15 +74,18 @@ async function loadModels() {
 // ---- Extract face descriptor from image buffer ----
 async function getFaceDescriptor(buffer) {
   const img = await canvas.loadImage(buffer);
+  const scale = Math.min(1, MAX_IMAGE_DIMENSION / Math.max(img.width, img.height));
+  const width = Math.max(1, Math.round(img.width * scale));
+  const height = Math.max(1, Math.round(img.height * scale));
 
-  const cnv = canvas.createCanvas(img.width, img.height);
+  const cnv = canvas.createCanvas(width, height);
   const ctx = cnv.getContext('2d');
-  ctx.drawImage(img, 0, 0);
+  ctx.drawImage(img, 0, 0, width, height);
 
   const detections = await faceapi
     .detectAllFaces(
       cnv,
-      new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.5 })
+      new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.5 })
     )
     .withFaceLandmarks()
     .withFaceDescriptors();
@@ -168,7 +177,15 @@ async function buildCache() {
 }
 
 // ---- Match endpoint ----
-app.post('/api/match', upload.single('image'), async (req, res) => {
+app.post('/api/match', (req, res, next) => {
+  parseImageUpload(req, res, err => {
+    if (!err) return next();
+    if (err instanceof multer.MulterError && err.code === 'LIMIT_FILE_SIZE') {
+      return res.status(413).json({ error: 'Image must be 10 MB or smaller' });
+    }
+    next(err);
+  });
+}, async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ error: 'No image uploaded' });
 
