@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Gallery — Face Finder</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">🖼️</div>
+      <div>
+        <h1>AI Gallery</h1>
+        <p>Face finder · local collection</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span id="galleryCount" class="pill">0 images</span>
+      <button id="openUpload" class="btn primary">📤 Upload photo</button>
+    </div>
+  </header>
+
+  <main class="page">
+    <!-- Upload panel -->
+    <section id="uploadPanel" class="upload-panel">
+      <input type="file" id="fileInput" accept="image/*" hidden />
+      <div id="dropZone" class="drop-zone">
+        <div class="drop-icon">📤</div>
+        <div>
+          <strong>Drop a photo here</strong>
+          <span>or click to browse</span>
+        </div>
+      </div>
+
+      <div id="previewWrap" class="preview-wrap" hidden>
+        <img id="preview" alt="preview" src="/placeholder.svg" />
+        <div class="preview-actions">
+          <button id="searchBtn" class="btn primary" disabled>🔍 Find this face</button>
+          <button id="clearBtn" class="btn ghost">✕ Clear</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Status / info -->
+    <section id="statusBar" class="status-bar" hidden></section>
+
+    <!-- Filter bar -->
+    <section class="toolbar">
+      <div class="tabs">
+        <button id="tabAll" class="tab active">All images</button>
+        <button id="tabMatched" class="tab" disabled>Matched <span id="matchCount">0</span></button>
+      </div>
+      <div id="hint" class="hint">Upload a photo to filter the gallery by face.</div>
+    </section>
+
+    <!-- Gallery -->
+    <section class="gallery-grid" id="galleryGrid"></section>
+  </main>
+
+  <script src="/script.js"></script>
+</body>
+</html>
